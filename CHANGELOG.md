@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 - 2026-12-16
+
+- Nous mark is now the official monochrome vector (icon-only), filled with `currentColor` so it uses the same muted ink as the Claude, Codex and CommandCode marks. Removed the raster tile.
+- `Mark` supports SVG `fill-rule` so the portrait's negative-space details survive at small sizes.
+
 ## 0.4.0 - 2026-12-16
 
 - Added **Nous** as a fourth provider. The Portal reports Today (24H), This week (7D) and This month (30D), so the footer tags the short window `24H`; Nous has no 5-hour window.

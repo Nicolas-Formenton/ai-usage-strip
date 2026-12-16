@@ -281,7 +281,7 @@ See [docs/PUBLISHING.md](docs/PUBLISHING.md) for the catalog submission checklis
 
 MIT. See [LICENSE](LICENSE).
 
-Not affiliated with Anthropic, OpenAI or CommandCode. The Claude, Codex and CommandCode marks are used only to identify the respective services; all trademarks belong to their owners. The CommandCode glyph comes from CommandCode's public brand page. The Nous Research portrait mark comes from the official Hermes desktop asset; it is a trademark of Nous Research and is used only to identify the provider.
+Not affiliated with Anthropic, OpenAI or CommandCode. The Claude, Codex and CommandCode marks are used only to identify the respective services; all trademarks belong to their owners. The CommandCode glyph comes from CommandCode's public brand page. The Nous Research portrait mark is the official monochrome icon vector from nousresearch.com (retrieved through the Devicons icon set); it is a trademark of Nous Research and is used only to identify the provider.
 
 ## Acknowledgments
 
