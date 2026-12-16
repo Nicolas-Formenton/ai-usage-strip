@@ -193,7 +193,10 @@ async function loadProfiles() {
   const local = routes
     .filter(route => route && (route.mode === 'local' || route.profile === focused))
     .sort((a, b) => (a.profile === focused ? -1 : 0) - (b.profile === focused ? -1 : 0))
-    .slice(0, 12)
+    // A fleet of more than a dozen profiles is normal here; the old 12-route
+    // cap silently dropped `vest`, where the Claude subscription login lives.
+    // Keep a high safety bound instead of truncating the profile that matters.
+    .slice(0, 32)
 
   const settled = await Promise.all(
     local.map(async route => {

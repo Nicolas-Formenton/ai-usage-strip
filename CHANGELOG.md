@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.3 - 2026-12-16
+
+- Raise the local-profile sweep bound from 12 to 32. On a fleet with more than twelve profiles, `vest` could fall outside the old cap, so the Claude subscription login was never queried even though the gateway had its windows. The chip now includes it.
+- The gateway restart is still required after a new provider login; with the raised bound, no profile has to be removed to make room.
+
 ## 0.4.2 - 2026-12-16
 
 - Hide providers from the footer without losing their data: each provider header in the popover has an eye button. Clicking it removes that provider from the chip; the popover still lists all four and the choice persists in plugin storage. An eye-off fallback stays in the footer if every provider is hidden.
