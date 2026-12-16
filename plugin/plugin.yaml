@@ -1,4 +1,4 @@
 name: ai-usage-strip
-version: "0.4.1"
+version: "0.4.2"
 description: AI usage and quota chip for Claude, Codex, CommandCode and Nous (5H/24H, weekly and monthly limits) in the Hermes Desktop status bar.
 author: Nicolas Formenton

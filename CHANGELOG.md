@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.2 - 2026-12-16
+
+- Hide providers from the footer without losing their data: each provider header in the popover has an eye button. Clicking it removes that provider from the chip; the popover still lists all four and the choice persists in plugin storage. An eye-off fallback stays in the footer if every provider is hidden.
+- Docs: local preference storage is now described; no credentials or network calls are added.
+
 ## 0.4.1 - 2026-12-16
 
 - Nous mark is now the official monochrome vector (icon-only), filled with `currentColor` so it uses the same muted ink as the Claude, Codex and CommandCode marks. Removed the raster tile.

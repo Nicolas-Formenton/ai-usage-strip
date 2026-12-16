@@ -18,9 +18,10 @@
  * missing.
  *
  * Data: Hermes' own gateway RPC (the model picker's usage cache). No network
- * calls of its own, no credentials, no files, no storage.
+ * calls of its own, no credentials, no files. The only local write is the
+ * provider visibility preference (hiddenFromChip) in plugin storage.
  */
-import { cn, haptic, host, Popover, PopoverContent, PopoverTrigger, useQuery } from '@hermes/plugin-sdk'
+import { atom, cn, haptic, host, Popover, PopoverContent, PopoverTrigger, useQuery, useValue } from '@hermes/plugin-sdk'
 import { jsx, jsxs } from 'react/jsx-runtime'
 
 const ID = 'ai-usage-strip'
@@ -371,6 +372,26 @@ function Mark({ d, glyph, viewBox = '0 0 24 24', size = 11, tone, fillRule }) {
   })
 }
 
+function EyeIcon({ off }) {
+  return jsxs('svg', {
+    viewBox: '0 0 24 24',
+    width: 12,
+    height: 12,
+    fill: 'none',
+    stroke: 'currentColor',
+    strokeWidth: 1.7,
+    strokeLinecap: 'round',
+    strokeLinejoin: 'round',
+    'aria-hidden': 'true',
+    style: { display: 'block' },
+    children: [
+      jsx('path', { d: 'M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6-9.5-6-9.5-6Z', key: 'outline' }),
+      jsx('circle', { cx: 12, cy: 12, r: 2.4, key: 'pupil' }),
+      off ? jsx('path', { d: 'M4.5 4.5l15 15', key: 'slash' }) : null
+    ]
+  })
+}
+
 /* ── UI ───────────────────────────────────────────────────────────────────── */
 
 function Unit({ provider, read }) {
@@ -532,7 +553,7 @@ function ResetRow({ items }) {
   })
 }
 
-function Block({ provider, read }) {
+function Block({ provider, read, hiddenFromChip, onToggleHidden }) {
   const session = usedOf(read && read.session)
   const day = usedOf(read && read.day)
   const weekly = usedOf(read && read.weekly)
@@ -573,6 +594,31 @@ function Block({ provider, read }) {
           jsx('span', {
             style: { fontFamily: MONO, fontSize: 8.5, color: 'var(--ui-text-quaternary)' },
             children: read && read.sourceProfile ? read.sourceProfile : ''
+          }),
+          jsx('button', {
+            type: 'button',
+            title: hiddenFromChip ? `Show ${provider.name} in the chip` : `Hide ${provider.name} from the chip`,
+            'aria-label': hiddenFromChip ? `Show ${provider.name} in the chip` : `Hide ${provider.name} from the chip`,
+            'aria-pressed': !!hiddenFromChip,
+            onClick: event => {
+              event.stopPropagation()
+              if (onToggleHidden) onToggleHidden()
+            },
+            style: {
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 16,
+              height: 16,
+              padding: 0,
+              border: 'none',
+              borderRadius: 3,
+              background: 'transparent',
+              color: hiddenFromChip ? 'var(--ui-text-secondary)' : 'var(--ui-text-quaternary)',
+              cursor: 'pointer',
+              flex: 'none'
+            },
+            children: jsx(EyeIcon, { off: !!hiddenFromChip })
           })
         ]
       }),
@@ -600,13 +646,21 @@ function Block({ provider, read }) {
   })
 }
 
-function Chip() {
+function Chip({ hiddenAtom, setHidden }) {
   const query = useUsage()
   const results = query.data || []
   const units = PROVIDERS.map(provider => [
     provider,
     withStale(provider, mergeReads(results, provider))
   ])
+  const hidden = (hiddenAtom && useValue(hiddenAtom)) || []
+  const visibleUnits = units.filter(([provider]) => !hidden.includes(provider.name))
+  const allHidden = visibleUnits.length === 0
+  const toggleHidden = name => {
+    if (!setHidden) return
+    const next = hidden.includes(name) ? hidden.filter(n => n !== name) : [...hidden, name]
+    setHidden(next)
+  }
 
   return jsxs(Popover, {
     children: [
@@ -614,7 +668,7 @@ function Chip() {
         asChild: true,
         children: jsx('button', {
           type: 'button',
-          title: `Provider quotas (% used)${query.isError ? ' · read failed' : ''}`,
+          title: `Provider quotas (% used)${allHidden ? ' · all hidden' : ''}${query.isError ? ' · read failed' : ''}`,
           onClick: () => {
             haptic('tap')
             query.refetch()
@@ -624,15 +678,28 @@ function Chip() {
             'text-(--ui-text-tertiary) hover:bg-(--chrome-action-hover) hover:text-(--ui-text-primary)'
           ),
           style: { borderRadius: 3 },
-          children: units.map(([provider, read], index) => [
-            index
-              ? jsx('span', {
-                  key: `divider-${provider.name}`,
-                  style: { width: 1, height: 11, flex: 'none', background: 'var(--ui-stroke-secondary)', opacity: 0.85 }
-                })
-              : null,
-            jsx(Unit, { key: provider.name, provider, read })
-          ])
+          children: allHidden
+            ? jsx('span', {
+                title: 'All providers hidden · click to show',
+                style: {
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 4,
+                  color: 'var(--ui-text-quaternary)',
+                  fontFamily: MONO,
+                  fontSize: 9
+                },
+                children: [jsx(EyeIcon, { off: true, key: 'eye' }), 'hidden']
+              })
+            : visibleUnits.map(([provider, read], index) => [
+                index
+                  ? jsx('span', {
+                      key: `divider-${provider.name}`,
+                      style: { width: 1, height: 11, flex: 'none', background: 'var(--ui-stroke-secondary)', opacity: 0.85 }
+                    })
+                  : null,
+                jsx(Unit, { key: provider.name, provider, read })
+              ])
         })
       }),
       jsx(PopoverContent, {
@@ -649,7 +716,13 @@ function Chip() {
                     style: { height: 1, background: 'var(--ui-stroke-secondary)', opacity: 0.7 }
                   })
                 : null,
-              jsx(Block, { key: provider.name, provider, read })
+              jsx(Block, {
+                key: provider.name,
+                provider,
+                read,
+                hiddenFromChip: hidden.includes(provider.name),
+                onToggleHidden: () => toggleHidden(provider.name)
+              })
             ]),
             jsxs('div', {
               style: { display: 'flex', justifyContent: 'flex-end', marginTop: -5 },
@@ -698,16 +771,34 @@ function Chip() {
   })
 }
 
+function loadHidden(storage) {
+  try {
+    const saved = storage && typeof storage.get === 'function' ? storage.get('hiddenFromChip', []) : []
+    return Array.isArray(saved) ? saved.filter(name => PROVIDERS.some(p => p.name === name)) : []
+  } catch {
+    return []
+  }
+}
+
 export default {
   id: ID,
   name: 'AI Usage Strip',
   resetCache: () => LAST_GOOD.clear(),
   register(ctx) {
+    const hiddenAtom = atom(loadHidden(ctx.storage))
+    const setHidden = next => {
+      hiddenAtom.set(next)
+      try {
+        if (ctx.storage && typeof ctx.storage.set === 'function') ctx.storage.set('hiddenFromChip', next)
+      } catch {
+        /* keep the in-memory preference if storage is unavailable */
+      }
+    }
     ctx.register({
       id: 'chip',
       area: 'statusBar.right',
       order: 150,
-      render: () => jsx(Chip, {})
+      render: () => jsx(Chip, { hiddenAtom, setHidden })
     })
   }
 }

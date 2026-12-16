@@ -17,8 +17,9 @@ It is built for the question "how much AI usage do I have left?" without opening
 - Each unit has a provider mark, a 20px bar made of two aligned rows of 2px squares, and the used percentage for the shortest window: 5H where the provider reports one, otherwise 24H (Nous Today).
 - The popover shows every reported window: `5H` or `24H`, `7D`, `30D`, and Claude's `FABLE` window on its own row.
 - Reset countdowns are compact and labelled: `[5H] 2h37m │ [7D] 6d5h │ [30D] 23d5h`.
+- Hide providers you do not want in the footer: open the popover and click the eye next to a provider. It disappears from the chip only; the popover still lists it, and the choice persists.
 - Reads every local profile route, so a login that lives in another Hermes profile is still found.
-- Makes **no network calls** in the desktop plugin, stores **no credentials**, and writes no files.
+- Makes **no network calls** in the desktop plugin, stores **no credentials**, and writes no files; the only local write is the provider visibility preference.
 
 ## At a glance
 
@@ -34,7 +35,7 @@ It is built for the question "how much AI usage do I have left?" without opening
 
 No number is invented. A missing window stays `-`; a blocked login is 100% used with its reset, never a split-invented percentage.
 
-The reset row is deliberately compact: a clock icon, a small window badge (`5h`, `7D`, `30D`, `Fable`) and a brighter countdown such as `[5H] 2h19m`, all on one line. The badge is the window; the number after it is the time until reset.
+The reset row is deliberately compact: a clock icon, a small window badge (`5H`, `7D`, `30D`, `FABLE`) and a brighter countdown such as `[5H] 2h19m`, all on one line. The badge is the window; the number after it is the time until reset.
 
 ## Why AI Usage Strip?
 
@@ -44,7 +45,8 @@ The reset row is deliberately compact: a clock icon, a small window badge (`5h`,
 - **Nous included:** the Nous Portal's Today, This week and This month windows are read through the optional `nous-usage` companion. Nous has a 24-hour window, not a 5-hour one, so the chip tags it `24H`.
 - **Fable on its own row:** Claude's model-scoped weekly window is not mixed into the account limit.
 - **Profile aware:** if your Claude or Codex login is in another Hermes profile, the chip finds it and names the source profile in the popover.
-- **Quiet by design:** no network, no credentials, no storage in the desktop half; it only reads Hermes's `model.options` gateway RPC.
+- **Quiet by design:** no network, no credentials, no files in the desktop half; the only local write is a visibility preference. It reads Hermes's `model.options` gateway RPC.
+- **Declutter the footer:** hide any provider from the chip with the eye button in its popover header; the popover keeps all providers for one-click restore.
 
 ## Best for
 
@@ -102,7 +104,7 @@ Requires Hermes Desktop with the plugin SDK (`host.profileRoutes`, `host.request
 
 ## Supported providers: Claude, Codex, CommandCode, Nous
 
-The plugin stores no credentials and makes no network calls. It reads
+The plugin stores no credentials and makes no network calls. It keeps one local preference (which providers are hidden from the footer) and reads
 `model.options` from your local gateway, so each provider must be signed in to
 Hermes and expose usage windows.
 
@@ -199,7 +201,7 @@ For the new provider to show numbers, the gateway must return usage windows for 
 
 ## How it reads usage and privacy
 
-- **Desktop half:** no network calls, no credentials, no files, no storage. It calls the gateway's `model.options` RPC for local profiles and renders the result.
+- **Desktop half:** no network calls, no credentials, no files. It stores one local preference (which providers are hidden from the footer) in Hermes plugin storage and calls the gateway's `model.options` RPC for local profiles and renders the result.
 - **Companion provider:** the CommandCode companion calls `api.commandcode.ai/alpha/billing/*` with the user's own CommandCode key; the Nous companion reads the signed-in profile's Portal account. Both are read-only and do not log credentials.
 - Screenshots use synthetic values and the profile name `default`.
 - The repository contains no API keys, tokens, emails or account data.
