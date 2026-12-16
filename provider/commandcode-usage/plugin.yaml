@@ -1,0 +1,5 @@
+name: commandcode-usage
+kind: model-provider
+version: "0.1.0"
+description: Command Code quota windows (5h, weekly, monthly) for the commandcode provider.
+author: Nicolas Formenton

@@ -1,0 +1,112 @@
+# Publishing to the Hermes plugin catalog
+
+This is the maintainer checklist for getting Quota Pair listed. The catalog is
+a JSON file built from `plugin-catalog/*.yaml` entries in
+`NousResearch/hermes-agent`; a maintainer reviews an entry before merging it.
+
+## 1. Publish the repository
+
+- Create a **public** GitHub repository: `https://github.com/Nicolas-Formenton/quota-pair`.
+- Push the default branch. Do not rewrite history after the catalog entry pins a
+  commit; the entry records a full 40-character SHA.
+- No secrets, `.env`, `auth.json`, emails, or account data may be committed. The
+  `.gitignore` covers the common local files.
+
+## 2. Validate the desktop package
+
+From the repository root:
+
+```bash
+node --check plugin/desktop/plugin.js
+hermes plugins validate plugin --json
+```
+
+The desktop package lives under `subdir: plugin`. Validating that folder keeps
+the optional `provider/commandcode-usage/` companion out of the desktop
+package's scan. The desktop package passes security, `no core override` and
+`desktop surface`. The only warning is the expected `no __init__.py` for a
+manifest-only desktop plugin.
+
+The companion provider is validated separately:
+
+```bash
+hermes plugins validate provider/commandcode-usage --json
+```
+
+It passes security and `no core override` but reports a `private core imports`
+warning for `hermes_cli.runtime_provider.resolve_runtime_provider`. That is the
+current path for the provider-wide usage call to resolve a pooled key. The
+desktop catalog entry does not include the companion. Upstreaming the
+CommandCode fetcher to Hermes core would remove the companion and the warning.
+
+## 3. Build the catalog entry
+
+Use the full commit SHA that was pushed:
+
+```yaml
+name: quota-pair
+repo: https://github.com/Nicolas-Formenton/quota-pair
+subdir: plugin
+sha: <40-CHARACTER-COMMIT-SHA>
+description: Compact footer chip for Claude, Codex and CommandCode quota windows. One bar per provider, used %, popover with 5h/7D/30D/Fable and resets, no network or credentials.
+maintainer: Nicolas Formenton
+tier: community
+category: desktop
+requires_hermes: ">=0.21"
+platforms: [macos, linux, windows]
+docs_url: https://github.com/Nicolas-Formenton/quota-pair
+image: https://raw.githubusercontent.com/Nicolas-Formenton/quota-pair/<40-CHARACTER-COMMIT-SHA>/screenshots/hero.png
+screenshots:
+  - https://raw.githubusercontent.com/Nicolas-Formenton/quota-pair/<40-CHARACTER-COMMIT-SHA>/screenshots/popover.png
+  - https://raw.githubusercontent.com/Nicolas-Formenton/quota-pair/<40-CHARACTER-COMMIT-SHA>/screenshots/chip.png
+capabilities:
+  provides_tools: []
+  provides_hooks: []
+  provides_middleware: []
+  requires_env: []
+```
+
+The entry and the images resolve at the pinned SHA, so the screenshot URLs must
+use that SHA, not `main`.
+
+## 4. Open the submission PR
+
+1. Fork `NousResearch/hermes-agent`.
+2. Add exactly one file: `plugin-catalog/quota-pair.yaml` with the entry above.
+3. Open a pull request. The catalog CI runs `hermes plugins validate` on the
+   repo at the pinned SHA; a maintainer then reviews it.
+4. If the reviewer asks for changes, push a new commit to the plugin repo and
+   update the `sha` (and screenshot URLs) in the same PR.
+
+## 5. After merge
+
+```bash
+hermes plugins install quota-pair
+```
+
+The Marketplace card shows the entry's description, README, hero image and
+screenshots. Updates follow the same flow: bump `plugin.yaml` version, commit,
+push, open a catalog PR with the new SHA.
+
+## Follow-ups
+
+- **CommandCode companion:** keep `provider/commandcode-usage/` documented in
+  the README. It is not part of the `subdir: plugin` package. A separate
+  catalog entry for the provider (or an upstream core PR adding a CommandCode
+  usage fetcher) is the clean long-term path.
+- **Other providers:** the README's "Adding a provider" section is the contract.
+  A provider only shows numbers when the gateway returns usage windows for its
+  slug; add a provider plugin or upstream the fetcher otherwise.
+- **Trademarks:** the marks are used for identification only. Keep the
+  attribution section in the README.
+
+## Checklist
+
+- [ ] Public repo created and pushed.
+- [ ] `node --check plugin/desktop/plugin.js` passes.
+- [ ] `hermes plugins validate plugin --json` passes (only the expected
+      manifest-only warning).
+- [ ] No secrets, emails, profile names or account data in commits or images.
+- [ ] Commit SHA recorded and used in the catalog entry and image URLs.
+- [ ] One `plugin-catalog/quota-pair.yaml` file in the PR.
+- [ ] README and screenshots render in the Marketplace preview.

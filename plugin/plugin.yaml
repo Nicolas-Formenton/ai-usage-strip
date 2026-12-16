@@ -1,0 +1,4 @@
+name: quota-pair
+version: "0.2.0"
+description: Compact footer chip for Claude, Codex and CommandCode quota windows.
+author: Nicolas Formenton
