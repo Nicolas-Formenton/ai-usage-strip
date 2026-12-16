@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0 - 2026-12-16
+
+- Added **Nous** as a fourth provider. The Portal reports Today (24H), This week (7D) and This month (30D), so the footer tags the short window `24H`; Nous has no 5-hour window.
+- Added the optional `nous-usage` provider companion; it exposes the Portal's usage windows to Hermes's `model.options` without storing credentials.
+- The popover now supports a 24H row and 24H reset badge alongside 5H/7D/30D/FABLE.
+- Current 24H data is read only from the signed-in Nous profile; other profiles are unchanged.
+
 ## 0.3.2 - 2026-12-16
 
 - Removed the "account blocked" line from the popover. A blocked provider is now shown by its 100% red rows and the reset strip alone.

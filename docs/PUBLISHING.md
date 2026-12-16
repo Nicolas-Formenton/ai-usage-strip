@@ -31,13 +31,10 @@ The companion provider is validated separately:
 
 ```bash
 hermes plugins validate provider/commandcode-usage --json
+hermes plugins validate provider/nous-usage --json
 ```
 
-It passes security and `no core override` but reports a `private core imports`
-warning for `hermes_cli.runtime_provider.resolve_runtime_provider`. That is the
-current path for the provider-wide usage call to resolve a pooled key. The
-desktop catalog entry does not include the companion. Upstreaming the
-CommandCode fetcher to Hermes core would remove the companion and the warning.
+Both companions pass security and `no core override`. They report the expected `private core imports` warning for `hermes_cli.runtime_provider` / `hermes_cli.nous_account`; those are the current public paths for the provider-wide usage calls. The desktop catalog entry does not include either companion. Upstreaming the fetchers to Hermes core would remove them and the warnings.
 
 ## 3. Build the catalog entry
 
@@ -49,7 +46,7 @@ title: AI Usage Strip
 repo: https://github.com/Nicolas-Formenton/ai-usage-strip
 subdir: plugin
 sha: <40-CHARACTER-COMMIT-SHA>
-description: "AI usage and quota chip for Hermes Desktop: Claude, Codex and CommandCode 5-hour, weekly and monthly limits. One bar per provider, used %, red at 80%+, popover with resets; no network or credentials in the desktop plugin."
+description: "AI usage and quota chip for Hermes Desktop: Claude, Codex, CommandCode and Nous (5H/24H, weekly and monthly limits). One bar per provider, used %, red at 80%+, popover with resets; no network or credentials in the desktop plugin."
 maintainer: Nicolas-Formenton
 tier: community
 category: desktop

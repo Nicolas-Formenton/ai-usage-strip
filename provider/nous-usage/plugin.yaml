@@ -1,0 +1,5 @@
+name: nous-usage
+kind: model-provider
+version: "0.1.0"
+description: Nous Portal usage windows (Today, This week, This month) for the nous provider.
+author: Nicolas Formenton

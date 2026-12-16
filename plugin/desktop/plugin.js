@@ -31,6 +31,10 @@ const DEAD_AT = 99.5
 // The subscription provider labels a model-scoped cap "<Model> week" and leaves
 // scope at its "account" default, so the label is the only reliable marker.
 const MODEL_LABEL_RE = /fable|opus|sonnet|mythos|haiku/i
+const SESSION_RE = /session|5\s*h/i
+const DAY_RE = /today|daily|24\s*h|^day$/i
+const WEEK_RE = /week|7\s*d|weekly/i
+const MONTH_RE = /monthly|month|30\s*d/i
 const isModelWindow = w => !!w && (w.scope === 'model' || MODEL_LABEL_RE.test(String(w.label || '')))
 const fableOf = windows =>
   (windows || []).find(w => /fable/i.test(String(w.label || '')) && typeof w.used_percent === 'number') || null
@@ -38,7 +42,7 @@ const monthOf = windows =>
   (windows || []).find(
     w =>
       !isModelWindow(w) &&
-      /monthly|month|30\s*d/i.test(String(w.label || '')) &&
+      MONTH_RE.test(String(w.label || '')) &&
       typeof w.used_percent === 'number'
   ) || null
 const CLAUDE = {
@@ -67,7 +71,16 @@ const COMMANDCODE = {
 // Provider table. To add a provider, append an entry here with its display
 // name, the model.options provider slug(s), and an SVG mark (24x24 viewBox)
 // or a short glyph. The gateway must expose usage windows for it; see README.
-const PROVIDERS = [CLAUDE, CODEX, COMMANDCODE]
+const NOUS = {
+  name: 'Nous',
+  slugs: ['nous', 'nous-portal', 'nousresearch'],
+  // Official Nous Research portrait mark from the Hermes desktop asset
+  // (nous-girl-dark), resized to 48px and embedded so the plugin stays a
+  // single self-contained file. Trademark of Nous Research; identification only.
+  image: 'data:image/png;base64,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'
+}
+
+const PROVIDERS = [CLAUDE, CODEX, COMMANDCODE, NOUS]
 
 const MONO = 'var(--font-mono, var(--dt-font-kbd, ui-monospace, monospace))'
 
@@ -102,21 +115,23 @@ function readProvider(rows, provider) {
       return new Set(list.map(a => (a && (a.id || a.label)) || 'account')).size
     })()
     for (const windows of windowLists(row)) {
-      const session = worstWindow(windows, /session|5\s*h/i)
-      const weekly = worstWindow(windows, /week|7\s*d|weekly/i)
-      if (!session && !weekly) continue
+      const session = worstWindow(windows, SESSION_RE)
+      const day = worstWindow(windows, DAY_RE)
+      const weekly = worstWindow(windows, WEEK_RE)
+      if (!session && !day && !weekly) continue
       const fable = fableOf(windows)
       const month = monthOf(windows)
-      const used = [session, weekly].filter(Boolean).map(w => w.used_percent)
+      const used = [session, day, weekly].filter(Boolean).map(w => w.used_percent)
       const score = Math.max(...used)
-      if (best === null || score > best.score) best = { score, session, weekly, fable, month, accounts, row }
+      if (best === null || score > best.score) best = { score, session, day, weekly, fable, month, accounts, row }
     }
   }
   const limit = candidates.map(row => row.limit).find(l => l && l.scope === 'account' && l.resets_at)
   const blockReset = limit ? limit.resets_at : null
   const sessionDead = !!(best && best.session && best.session.used_percent >= DEAD_AT)
+  const dayDead = !!(best && best.day && best.day.used_percent >= DEAD_AT)
   const weeklyDead = !!(best && best.weekly && best.weekly.used_percent >= DEAD_AT)
-  const blockedBy = weeklyDead ? '7D' : sessionDead ? '5h' : blockReset ? 'credential' : null
+  const blockedBy = weeklyDead ? '7D' : dayDead ? '24H' : sessionDead ? '5H' : blockReset ? 'credential' : null
 
   if (!best) {
     if (!blockReset) return null
@@ -124,7 +139,8 @@ function readProvider(rows, provider) {
     // quota left, so both rows read 100% used and the block line carries the
     // reset. Nothing is hatched or invented as a measured percentage.
     return {
-      session: { label: '5h', used_percent: 100, synthetic: true },
+      session: { label: '5H', used_percent: 100, synthetic: true },
+      day: null,
       weekly: { label: 'limit', used_percent: 100, resets_at: blockReset, synthetic: true },
       fable: null,
       month: null,
@@ -144,8 +160,8 @@ function mergeReads(results, provider) {
   for (const entry of results) {
     const read = readProvider((entry.data && entry.data.providers) || [], provider)
     if (!read) continue
-    const hasWindows = !!(read.session || read.weekly)
-    const used = [read.session, read.weekly].filter(Boolean).map(w => w.used_percent)
+    const hasWindows = !!(read.session || read.day || read.weekly)
+    const used = [read.session, read.day, read.weekly].filter(Boolean).map(w => w.used_percent)
     // A measured window beats a synthetic block reading, wherever it lives.
     const score = (hasWindows && !read.synthetic ? 1000 : 0) + (used.length ? Math.max(...used) : 0)
     if (best === null || score > best.score) best = { ...read, sourceProfile: entry.profile, score }
@@ -229,6 +245,12 @@ function tip(provider, read) {
   const line = (label, w) =>
     `${label}: ${w ? `${Math.round(w.used_percent)}% used${w.resets_at ? ` · resets in ${resetText(w.resets_at)}` : ''}` : '—'}`
   const via = read.sourceProfile ? `\nvia ${read.sourceProfile}` : ''
+  const dayLine = read.session && read.day ? `\n${line('24H', read.day)}` : ''
+  const shortLine = read.session
+    ? line('5H', read.session)
+    : read.day
+      ? line('24H', read.day)
+      : line('5H', read.session)
   const fable = read.fable
     ? `\nFABLE: ${Math.round(read.fable.used_percent)}% used${read.fable.resets_at ? ` · resets in ${resetText(read.fable.resets_at)}` : ''} (own limit)`
     : ''
@@ -239,7 +261,7 @@ function tip(provider, read) {
   const stale = read.staleAt
     ? `\nlast reading ${Math.max(1, Math.round((Date.now() - read.staleAt) / 60000))}m ago`
     : ''
-  return `${provider.name}\n${line('5H', read.session)}\n${line('7D', read.weekly)}${month}${fable}${via}${extra}${stale}`
+  return `${provider.name}\n${shortLine}${dayLine}\n${line('7D', read.weekly)}${month}${fable}${via}${extra}${stale}`
 }
 
 /* ── Dither ───────────────────────────────────────────────────────────────── */
@@ -315,7 +337,17 @@ function Bar({ pct, ink, height, fade, blocked, style }) {
   })
 }
 
-function Mark({ d, glyph, viewBox = '0 0 24 24', size = 11, tone }) {
+function Mark({ d, glyph, image, viewBox = '0 0 24 24', size = 11, tone }) {
+  if (image) {
+    return jsx('img', {
+      src: image,
+      alt: '',
+      'aria-hidden': 'true',
+      width: size,
+      height: size,
+      style: { width: size, height: size, flex: 'none', display: 'block', objectFit: 'cover', borderRadius: 2 }
+    })
+  }
   if (glyph) {
     return jsx('span', {
       'aria-hidden': 'true',
@@ -351,20 +383,22 @@ function Mark({ d, glyph, viewBox = '0 0 24 24', size = 11, tone }) {
 
 function Unit({ provider, read }) {
   const session = usedOf(read && read.session)
+  const day = usedOf(read && read.day)
   const weekly = usedOf(read && read.weekly)
   const blocked = !!(read && read.blockedBy)
-  // The footer number is what was spent in the 5h window. With no 5h window at
-  // all it falls back to the weekly one, tagged so it cannot be mistaken. A
-  // blocked login has spent its quota, so it reads 100%.
-  const primary = blocked ? 100 : session !== null ? session : weekly !== null ? weekly : null
-  const tagged = !blocked && session === null && weekly !== null
+  // The footer number is what was spent in the shortest window: 5h when the
+  // provider reports one, then a 24h window (Nous Today), then weekly. The
+  // fallback is tagged so it cannot be mistaken. A blocked login has spent its
+  // quota, so it reads 100%.
+  const primary = blocked ? 100 : session !== null ? session : day !== null ? day : weekly !== null ? weekly : null
+  const tag = !blocked && session === null && day !== null ? '24H ' : !blocked && session === null && day === null && weekly !== null ? '7D ' : ''
   const label = primary !== null ? `${Math.round(primary)}%` : '—'
   const tone = blocked ? WARN_INK : primary !== null ? toneForUsed(primary) : 'var(--ui-text-tertiary)'
   return jsxs('span', {
     title: tip(provider, read),
     style: { display: 'inline-flex', alignItems: 'center', gap: 4, opacity: read ? (read.staleAt ? 0.75 : 1) : 0.55 },
     children: [
-      jsx(Mark, { d: provider.mark, glyph: provider.glyph, viewBox: provider.viewBox, size: provider.markSize || 11, tone: blocked || primary >= DEAD_AT ? WARN_INK : 'var(--ui-text-tertiary)' }),
+      jsx(Mark, { d: provider.mark, glyph: provider.glyph, image: provider.image, viewBox: provider.viewBox, size: provider.markSize || 11, tone: blocked || primary >= DEAD_AT ? WARN_INK : 'var(--ui-text-tertiary)' }),
       jsxs('span', {
         style: { display: 'flex', flexDirection: 'column', gap: 2, width: 20, flex: 'none' },
         children: [
@@ -386,7 +420,7 @@ function Unit({ provider, read }) {
           color: tone,
           whiteSpace: 'nowrap'
         },
-        children: [tagged ? '7D ' : '', label]
+        children: [tag, label]
       })
     ]
   })
@@ -508,11 +542,16 @@ function ResetRow({ items }) {
 
 function Block({ provider, read }) {
   const session = usedOf(read && read.session)
+  const day = usedOf(read && read.day)
   const weekly = usedOf(read && read.weekly)
   const month = usedOf(read && read.month)
+  const showSession = !!(read && read.session) || !day
   const resets = [
     read && read.session && read.session.resets_at
       ? { label: '5H', at: read.session.resets_at }
+      : null,
+    read && read.day && read.day.resets_at
+      ? { label: '24H', at: read.day.resets_at }
       : null,
     read && read.weekly && read.weekly.resets_at
       ? { label: '7D', at: read.weekly.resets_at }
@@ -532,7 +571,7 @@ function Block({ provider, read }) {
         children: [
           jsx('span', {
             style: { color: read && read.blockedBy ? WARN_INK : 'var(--ui-text-secondary)' },
-            children: jsx(Mark, { d: provider.mark, glyph: provider.glyph, viewBox: provider.viewBox, size: 12 })
+            children: jsx(Mark, { d: provider.mark, glyph: provider.glyph, image: provider.image, viewBox: provider.viewBox, size: 12 })
           }),
           jsx('span', {
             style: { fontSize: 11.5, fontWeight: 500, color: 'var(--ui-text-primary)', letterSpacing: '0.01em' },
@@ -545,7 +584,12 @@ function Block({ provider, read }) {
           })
         ]
       }),
-      jsx(DetailRow, { label: '5H', pct: session, blocked: !!(read && read.blockedBy) }),
+      showSession
+        ? jsx(DetailRow, { label: '5H', pct: session, blocked: !!(read && read.blockedBy) })
+        : null,
+      read && read.day
+        ? jsx(DetailRow, { label: '24H', pct: day, blocked: !!(read && read.blockedBy) })
+        : null,
       jsx(DetailRow, {
         label: '7D',
         pct: weekly,
