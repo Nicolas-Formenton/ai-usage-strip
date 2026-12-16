@@ -524,7 +524,7 @@ function Block({ provider, read }) {
       ? { label: '30D', at: read.month.resets_at }
       : null,
     read && read.fable && read.fable.resets_at
-      ? { label: 'Fable', at: read.fable.resets_at, ink: FABLE_INK }
+      ? { label: 'Fable', at: read.fable.resets_at }
       : null
   ].filter(Boolean)
   return jsxs('div', {
