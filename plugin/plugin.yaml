@@ -1,4 +1,4 @@
-name: quota-pair
-version: "0.2.0"
-description: Compact footer chip for Claude, Codex and CommandCode quota windows.
+name: ai-usage-strip
+version: "0.3.0"
+description: AI usage and quota chip for Claude, Codex and CommandCode 5-hour, weekly and monthly limits in the Hermes Desktop status bar.
 author: Nicolas Formenton

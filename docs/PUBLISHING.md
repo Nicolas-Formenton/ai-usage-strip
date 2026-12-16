@@ -1,12 +1,12 @@
 # Publishing to the Hermes plugin catalog
 
-This is the maintainer checklist for getting Quota Pair listed. The catalog is
+This is the maintainer checklist for getting AI Usage Strip listed. The catalog is
 a JSON file built from `plugin-catalog/*.yaml` entries in
 `NousResearch/hermes-agent`; a maintainer reviews an entry before merging it.
 
 ## 1. Publish the repository
 
-- Create a **public** GitHub repository: `https://github.com/Nicolas-Formenton/quota-pair`.
+- Create a **public** GitHub repository: `https://github.com/Nicolas-Formenton/ai-usage-strip`.
 - Push the default branch. Do not rewrite history after the catalog entry pins a
   commit; the entry records a full 40-character SHA.
 - No secrets, `.env`, `auth.json`, emails, or account data may be committed. The
@@ -44,21 +44,22 @@ CommandCode fetcher to Hermes core would remove the companion and the warning.
 Use the full commit SHA that was pushed:
 
 ```yaml
-name: quota-pair
-repo: https://github.com/Nicolas-Formenton/quota-pair
+name: ai-usage-strip
+title: AI Usage Strip
+repo: https://github.com/Nicolas-Formenton/ai-usage-strip
 subdir: plugin
 sha: <40-CHARACTER-COMMIT-SHA>
-description: Compact footer chip for Claude, Codex and CommandCode quota windows. One bar per provider, used %, popover with 5h/7D/30D/Fable and resets, no network or credentials.
-maintainer: Nicolas Formenton
+description: "AI usage and quota chip for Hermes Desktop: Claude, Codex and CommandCode 5-hour, weekly and monthly limits. One bar per provider, used %, red at 80%+, popover with resets; no network or credentials in the desktop plugin."
+maintainer: Nicolas-Formenton
 tier: community
 category: desktop
 requires_hermes: ">=0.21"
 platforms: [macos, linux, windows]
-docs_url: https://github.com/Nicolas-Formenton/quota-pair
-image: https://raw.githubusercontent.com/Nicolas-Formenton/quota-pair/<40-CHARACTER-COMMIT-SHA>/screenshots/hero.png
+docs_url: https://github.com/Nicolas-Formenton/ai-usage-strip
+image: https://raw.githubusercontent.com/Nicolas-Formenton/ai-usage-strip/<40-CHARACTER-COMMIT-SHA>/screenshots/hero.png
 screenshots:
-  - https://raw.githubusercontent.com/Nicolas-Formenton/quota-pair/<40-CHARACTER-COMMIT-SHA>/screenshots/popover.png
-  - https://raw.githubusercontent.com/Nicolas-Formenton/quota-pair/<40-CHARACTER-COMMIT-SHA>/screenshots/chip.png
+  - https://raw.githubusercontent.com/Nicolas-Formenton/ai-usage-strip/<40-CHARACTER-COMMIT-SHA>/screenshots/popover.png
+  - https://raw.githubusercontent.com/Nicolas-Formenton/ai-usage-strip/<40-CHARACTER-COMMIT-SHA>/screenshots/chip.png
 capabilities:
   provides_tools: []
   provides_hooks: []
@@ -72,7 +73,7 @@ use that SHA, not `main`.
 ## 4. Open the submission PR
 
 1. Fork `NousResearch/hermes-agent`.
-2. Add exactly one file: `plugin-catalog/quota-pair.yaml` with the entry above.
+2. Add exactly one file: `plugin-catalog/ai-usage-strip.yaml` with the entry above.
 3. Open a pull request. The catalog CI runs `hermes plugins validate` on the
    repo at the pinned SHA; a maintainer then reviews it.
 4. If the reviewer asks for changes, push a new commit to the plugin repo and
@@ -81,7 +82,7 @@ use that SHA, not `main`.
 ## 5. After merge
 
 ```bash
-hermes plugins install quota-pair
+hermes plugins install ai-usage-strip
 ```
 
 The Marketplace card shows the entry's description, README, hero image and
@@ -108,5 +109,5 @@ push, open a catalog PR with the new SHA.
       manifest-only warning).
 - [ ] No secrets, emails, profile names or account data in commits or images.
 - [ ] Commit SHA recorded and used in the catalog entry and image URLs.
-- [ ] One `plugin-catalog/quota-pair.yaml` file in the PR.
+- [ ] One `plugin-catalog/ai-usage-strip.yaml` file in the PR.
 - [ ] README and screenshots render in the Marketplace preview.

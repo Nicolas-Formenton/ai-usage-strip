@@ -1,5 +1,5 @@
 /**
- * Quota Pair — Hermes Desktop status-bar chip for provider quotas.
+ * AI Usage Strip — Hermes Desktop status-bar chip for AI provider usage and quotas.
  *
  * Footer: one compact unit per configured provider: a mark, a 20px bar made
  * of two aligned rows of 2px squares, and the USED percentage for the 5-hour
@@ -23,7 +23,7 @@
 import { cn, haptic, host, Popover, PopoverContent, PopoverTrigger, useQuery } from '@hermes/plugin-sdk'
 import { jsx, jsxs } from 'react/jsx-runtime'
 
-const ID = 'quota-pair'
+const ID = 'ai-usage-strip'
 const POLL_MS = 90_000
 const WARN_INK = 'var(--ui-red)'
 const FABLE_INK = 'var(--ui-orange, #D97757)'
@@ -591,7 +591,7 @@ function Chip() {
 
 export default {
   id: ID,
-  name: 'Quota Pair',
+  name: 'AI Usage Strip',
   resetCache: () => LAST_GOOD.clear(),
   register(ctx) {
     ctx.register({

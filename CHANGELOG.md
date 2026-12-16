@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 - 2026-12-16
+
+- Renamed the plugin to **AI Usage Strip** (`ai-usage-strip`) for a clearer store name and better discoverability.
+- Rewrote the README for search and AI answers: "What is", "Why", "Best for", a comparison table, FAQ and provider setup.
+- No behavior change: one footer unit per provider, used %, square-dot bar, 5h/7D/30D/Fable popover and refresh button.
+
 ## 0.2.0 - 2026-12-16
 
 - Public release.
