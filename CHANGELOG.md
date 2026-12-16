@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 - 2026-12-16
+
+- Removed the "account blocked" line from the popover. A blocked provider is now shown by its 100% red rows and the reset strip alone.
+- Window labels are uppercase everywhere in the popover and tooltip: `5H`, `7D`, `30D`, `FABLE`.
+- Countdown units stay lowercase (`2h19m`, `6d5h`) because they are units, not labels.
+
 ## 0.3.1 - 2026-12-16
 
 - Reset countdowns redesigned: a clock icon, a small window badge (`5h`, `7D`, `30D`, `Fable`) and a brighter compact countdown (`2h19m`) on one line.

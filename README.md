@@ -15,8 +15,8 @@ It is built for the question "how much AI usage do I have left?" without opening
 - A **Hermes Desktop status-bar plugin** for AI subscription and API quota monitoring.
 - Shows one unit per provider: Claude, Codex, CommandCode.
 - Each unit has a provider mark, a 20px bar made of two aligned rows of 2px squares, and the used percentage for the 5-hour window.
-- The popover shows every reported window: `5h`, `7D`, `30D`, and Claude's `Fable` window on its own row.
-- Reset countdowns are compact: `5h 2h 37m | 7D 6d 5h | 30D 23d 5h`.
+- The popover shows every reported window: `5H`, `7D`, `30D`, and Claude's `FABLE` window on its own row.
+- Reset countdowns are compact and labelled: `[5H] 2h37m │ [7D] 6d5h │ [30D] 23d5h`.
 - Reads every local profile route, so a login that lives in another Hermes profile is still found.
 - Makes **no network calls** in the desktop plugin, stores **no credentials**, and writes no files.
 
@@ -28,7 +28,8 @@ It is built for the question "how much AI usage do I have left?" without opening
 | Grey bar and text | Below 80% used. |
 | Red bar and text | 80% used or more. A blocked login reads 100% in red. |
 | `7D 32%` | No 5-hour window was reported; the footer falls back to the weekly window and tags it. |
-| `Fable 22%` | Claude model-scoped window with its own limit, shown on its own row. |
+| `FABLE 22%` | Claude model-scoped window with its own limit, shown on its own row. |
+| `100%` in red | Limit spent. The reset strip below the rows still shows when it returns. |
 
 No number is invented. A missing window stays `-`; a blocked login is 100% used with its reset, never a split-invented percentage.
 

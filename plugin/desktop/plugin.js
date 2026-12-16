@@ -230,19 +230,16 @@ function tip(provider, read) {
     `${label}: ${w ? `${Math.round(w.used_percent)}% used${w.resets_at ? ` · resets in ${resetText(w.resets_at)}` : ''}` : '—'}`
   const via = read.sourceProfile ? `\nvia ${read.sourceProfile}` : ''
   const fable = read.fable
-    ? `\nFable: ${Math.round(read.fable.used_percent)}% used${read.fable.resets_at ? ` · resets in ${resetText(read.fable.resets_at)}` : ''} (own limit)`
+    ? `\nFABLE: ${Math.round(read.fable.used_percent)}% used${read.fable.resets_at ? ` · resets in ${resetText(read.fable.resets_at)}` : ''} (own limit)`
     : ''
   const month = read.month
     ? `\n30D: ${Math.round(read.month.used_percent)}% used${read.month.resets_at ? ` · resets in ${resetText(read.month.resets_at)}` : ''}`
-    : ''
-  const blocked = read.blockedBy
-    ? `\nBLOCKED by ${read.blockedBy}${read.blockReset ? ` · resets in ${resetText(read.blockReset)}` : ''}${read.synthetic ? ' · windows not reported' : ''}`
     : ''
   const extra = read.accounts > 1 ? `\n${read.accounts} accounts in the pool (worst case)` : ''
   const stale = read.staleAt
     ? `\nlast reading ${Math.max(1, Math.round((Date.now() - read.staleAt) / 60000))}m ago`
     : ''
-  return `${provider.name}\n${line('5h', read.session)}\n${line('7D', read.weekly)}${month}${fable}${blocked}${via}${extra}${stale}`
+  return `${provider.name}\n${line('5H', read.session)}\n${line('7D', read.weekly)}${month}${fable}${via}${extra}${stale}`
 }
 
 /* ── Dither ───────────────────────────────────────────────────────────────── */
@@ -515,7 +512,7 @@ function Block({ provider, read }) {
   const month = usedOf(read && read.month)
   const resets = [
     read && read.session && read.session.resets_at
-      ? { label: '5h', at: read.session.resets_at }
+      ? { label: '5H', at: read.session.resets_at }
       : null,
     read && read.weekly && read.weekly.resets_at
       ? { label: '7D', at: read.weekly.resets_at }
@@ -524,7 +521,7 @@ function Block({ provider, read }) {
       ? { label: '30D', at: read.month.resets_at }
       : null,
     read && read.fable && read.fable.resets_at
-      ? { label: 'Fable', at: read.fable.resets_at }
+      ? { label: 'FABLE', at: read.fable.resets_at }
       : null
   ].filter(Boolean)
   return jsxs('div', {
@@ -548,7 +545,7 @@ function Block({ provider, read }) {
           })
         ]
       }),
-      jsx(DetailRow, { label: '5h', pct: session, blocked: !!(read && read.blockedBy) }),
+      jsx(DetailRow, { label: '5H', pct: session, blocked: !!(read && read.blockedBy) }),
       jsx(DetailRow, {
         label: '7D',
         pct: weekly,
@@ -558,13 +555,7 @@ function Block({ provider, read }) {
         ? jsx(DetailRow, { label: '30D', pct: month })
         : null,
       read && read.fable
-        ? jsx(DetailRow, { label: 'Fable', pct: usedOf(read.fable), labelInk: FABLE_INK })
-        : null,
-      read && read.blockedBy
-        ? jsx('span', {
-            style: { fontSize: 9, lineHeight: 1.4, color: WARN_INK, marginTop: 1 },
-            children: `account blocked${read.blockReset ? ` · resets in ${resetText(read.blockReset)}` : ''}${read.synthetic ? ' · windows not reported' : ''}`
-          })
+        ? jsx(DetailRow, { label: 'FABLE', pct: usedOf(read.fable), labelInk: FABLE_INK })
         : null,
       resets.length
         ? jsx(ResetRow, { items: resets })
