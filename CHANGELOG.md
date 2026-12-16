@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 - 2026-12-16
+
+- Reset countdowns redesigned: a clock icon, a small window badge (`5h`, `7D`, `30D`, `Fable`) and a brighter compact countdown (`2h19m`) on one line.
+- Fixes the ambiguous `5h 2h 19m` reading: the badge is clearly the window, the countdown is time until reset.
+- Applies to every provider and every window, including the blocked-login reset.
+
 ## 0.3.0 - 2026-12-16
 
 - Renamed the plugin to **AI Usage Strip** (`ai-usage-strip`) for a clearer store name and better discoverability.

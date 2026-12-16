@@ -221,6 +221,9 @@ function resetText(iso) {
   return d ? `${d}d ${h}h` : h ? `${h}h ${mm}m` : `${mm}m`
 }
 
+// Compact countdown for the one-line reset strip: "2h19m", "4d2h", "23d19h".
+const resetShort = iso => resetText(iso).replace(/\s+/g, '')
+
 function tip(provider, read) {
   if (!read) return `${provider.name} · no quota reading`
   const line = (label, w) =>
@@ -425,17 +428,105 @@ function DetailRow({ label, pct, ink, blocked, labelInk }) {
   })
 }
 
+function ResetRow({ items }) {
+  return jsxs('div', {
+    title: 'Time until each window resets',
+    'aria-label': 'Time until each window resets',
+    style: {
+      display: 'flex',
+      alignItems: 'center',
+      gap: 4,
+      flexWrap: 'nowrap',
+      whiteSpace: 'nowrap',
+      minWidth: 0,
+      marginTop: 1,
+      color: 'var(--ui-text-quaternary)'
+    },
+    children: [
+      jsxs('svg', {
+        viewBox: '0 0 24 24',
+        width: 9,
+        height: 9,
+        fill: 'none',
+        stroke: 'currentColor',
+        strokeWidth: 2,
+        strokeLinecap: 'round',
+        strokeLinejoin: 'round',
+        'aria-hidden': 'true',
+        style: { flex: 'none' },
+        children: [
+          jsx('circle', { cx: 12, cy: 12, r: 9, key: 'c' }),
+          jsx('path', { d: 'M12 7v5l3 2', key: 'p' })
+        ]
+      }),
+      ...items.flatMap((item, index) => [
+        index
+          ? jsx('span', {
+              key: `sep-${item.label}`,
+              style: {
+                width: 1,
+                height: 9,
+                flex: 'none',
+                background: 'var(--ui-stroke-secondary)',
+                opacity: 0.7
+              }
+            })
+          : null,
+        jsxs('span', {
+          key: item.label,
+          title: `${item.label} resets in ${resetText(item.at)}`,
+          style: { display: 'inline-flex', alignItems: 'center', gap: 3, flex: 'none' },
+          children: [
+            jsx('span', {
+              style: {
+                fontFamily: MONO,
+                fontSize: 7,
+                lineHeight: 1.1,
+                letterSpacing: '0.05em',
+                textTransform: 'uppercase',
+                color: item.ink || 'var(--ui-text-tertiary)',
+                background: 'color-mix(in srgb, var(--ui-text-quaternary) 9%, transparent)',
+                borderRadius: 3,
+                padding: '1px 3px'
+              },
+              children: item.label
+            }),
+            jsx('span', {
+              style: {
+                fontFamily: MONO,
+                fontSize: 9,
+                lineHeight: 1,
+                fontWeight: 500,
+                fontVariantNumeric: 'tabular-nums',
+                color: 'var(--ui-text-secondary)'
+              },
+              children: resetShort(item.at)
+            })
+          ]
+        })
+      ])
+    ]
+  })
+}
+
 function Block({ provider, read }) {
   const session = usedOf(read && read.session)
   const weekly = usedOf(read && read.weekly)
   const month = usedOf(read && read.month)
   const resets = [
-    read && read.session && read.session.resets_at ? `5h ${resetText(read.session.resets_at)}` : null,
-    read && read.weekly && read.weekly.resets_at ? `7D ${resetText(read.weekly.resets_at)}` : null,
-    read && read.month && read.month.resets_at ? `30D ${resetText(read.month.resets_at)}` : null,
-    read && read.fable && read.fable.resets_at ? `Fable ${resetText(read.fable.resets_at)}` : null
-  ]
-    .filter(Boolean)
+    read && read.session && read.session.resets_at
+      ? { label: '5h', at: read.session.resets_at }
+      : null,
+    read && read.weekly && read.weekly.resets_at
+      ? { label: '7D', at: read.weekly.resets_at }
+      : null,
+    read && read.month && read.month.resets_at
+      ? { label: '30D', at: read.month.resets_at }
+      : null,
+    read && read.fable && read.fable.resets_at
+      ? { label: 'Fable', at: read.fable.resets_at, ink: FABLE_INK }
+      : null
+  ].filter(Boolean)
   return jsxs('div', {
     style: { display: 'flex', flexDirection: 'column', gap: 7 },
     children: [
@@ -476,16 +567,7 @@ function Block({ provider, read }) {
           })
         : null,
       resets.length
-        ? jsx('span', {
-            style: {
-              fontSize: 8.5,
-              lineHeight: 1.45,
-              marginTop: 1,
-              color: 'var(--ui-text-quaternary)',
-              whiteSpace: 'nowrap'
-            },
-            children: resets.join(' | ')
-          })
+        ? jsx(ResetRow, { items: resets })
         : null
     ]
   })

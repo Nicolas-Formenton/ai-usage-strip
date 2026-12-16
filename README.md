@@ -32,6 +32,8 @@ It is built for the question "how much AI usage do I have left?" without opening
 
 No number is invented. A missing window stays `-`; a blocked login is 100% used with its reset, never a split-invented percentage.
 
+The reset row is deliberately compact: a clock icon, a small window badge (`5h`, `7D`, `30D`, `Fable`) and a brighter countdown such as `[5H] 2h19m`, all on one line. The badge is the window; the number after it is the time until reset.
+
 ## Why AI Usage Strip?
 
 - **Smallest surface:** one footer chip instead of a page, sidebar or ring cluster.
